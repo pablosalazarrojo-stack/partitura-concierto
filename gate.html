@@ -278,7 +278,8 @@ if(ses&&ses.token){keep=!!localStorage.getItem('partitura:sesion');forms.forEach
 const sp=$('splash');let gone=false;
 function leave(){if(gone)return;gone=true;sp.hidden=true;start()}
 sp.addEventListener('click',leave);sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();leave()}});
-setTimeout(()=>{try{sp.focus({preventScroll:true})}catch(e){}},50);
+// la bienvenida solo sale antes de entrar: quien ya tiene sesión guardada va directo
+if(ses&&ses.token)leave();else setTimeout(()=>{try{sp.focus({preventScroll:true})}catch(e){}},50);
 }
 </script>
 </body></html>
