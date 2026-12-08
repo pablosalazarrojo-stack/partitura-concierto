@@ -23,6 +23,7 @@ const PREGUNTAS = {
   regla_4: 'Regla básica · Stakeholders externos', regla_5: 'Regla básica · Decisiones finales',
   encuadre_porque: 'Encuadre · Cultura: nuestro porqué',
   encuadre_que: 'Encuadre · Estrategia: nuestro qué',
+  encuadre_como: 'Encuadre · Tácticas: nuestro cómo',
 };
 
 /* Correr una vez desde el editor: crea la hoja privada. */
