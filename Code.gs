@@ -48,7 +48,7 @@ function doGet() { return out({ ok: true, msg: 'La partitura del equipo: servido
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
-    const f = { register, login, forgot, reset, me, save, logout, exportKey }[d.action];
+    const f = { register, login, forgot, reset, me, save, logout, exportKey, admin }[d.action];
     if (!f) return out({ ok: false, error: 'Acción desconocida' });
     return out(f(d));
   } catch (err) {
@@ -168,6 +168,18 @@ function save(d) {
     sh.appendRow(fila);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+/* Administrador: con el código (Propiedad ADMIN_CODE) ve las respuestas de todos. Bloquea 15 min tras 5 intentos fallidos. */
+function admin(d) {
+  const c = CacheService.getScriptCache(), fails = Number(c.get('admin_fails') || 0);
+  if (fails >= 5) return { ok: false, error: 'Demasiados intentos. Espera 15 minutos.' };
+  const code = PropertiesService.getScriptProperties().getProperty('ADMIN_CODE');
+  if (!code || clean(d.code, 40) !== code) { c.put('admin_fails', String(fails + 1), 900); return { ok: false, error: 'Código incorrecto.' }; }
+  c.remove('admin_fails');
+  const us = sheet('usuarios').getDataRange().getValues().slice(1).map(r => ({ fecha: r[0], nombre: r[1], email: r[2] }));
+  const rs = sheet('respuestas').getDataRange().getValues().slice(1).map(r => ({ fecha: r[0], nombre: r[1], email: r[2], clave: r[4], valor: r[5] }));
+  return { ok: true, usuarios: us, respuestas: rs, preguntas: PREGUNTAS };
 }
 
 /* Entrega la llave del contenido una sola vez, para cifrar la página al publicarla. */
