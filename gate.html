@@ -32,6 +32,42 @@ input{font:inherit;font-size:17px;padding:12px;border:2px solid var(--tinta);bac
 .show input{width:auto}
 input:focus-visible,.btn:focus-visible,.lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 #loading{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:20px}
+/* pantalla de bienvenida */
+#splash{position:fixed;inset:0;z-index:50;background:var(--tinta);color:var(--crema);display:flex;flex-direction:column;cursor:pointer;overflow-y:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#splash[hidden]{display:none}
+#splash .stripes{display:grid;grid-template-columns:repeat(4,1fr);height:16px;flex:none}
+#splash .stripes i{animation:sl .9s ease both}
+#splash .stripes i:nth-child(1){background:var(--amarillo)}#splash .stripes i:nth-child(2){background:var(--naranja);animation-delay:.1s}#splash .stripes i:nth-child(3){background:var(--azul);animation-delay:.2s}#splash .stripes i:nth-child(4){background:var(--crema);animation-delay:.3s}
+@keyframes sl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#splash .sin{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;width:100%;max-width:640px;margin:0 auto;padding:28px max(22px,env(safe-area-inset-right,0px)) 28px max(22px,env(safe-area-inset-left,0px))}
+#splash .pk{font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--amarillo);display:flex;align-items:center;gap:12px}
+#splash .pk::before{content:"";width:12px;height:12px;background:var(--naranja)}
+#splash h1{color:var(--crema);font-size:clamp(64px,21vw,132px);line-height:.85;animation:up .8s .15s ease both}
+#splash h1 span{color:var(--naranja);display:block}
+#splash .msgx{font-family:Newsreader,Georgia,serif;font-size:clamp(21px,5.6vw,30px);line-height:1.3;color:var(--crema);animation:up .8s .35s ease both}
+#splash .msgx b{font-weight:500}
+#splash .y{color:var(--amarillo)}#splash .o{color:var(--naranja)}#splash .b{color:#8FA9FF}
+#splash .live{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(26px,7vw,40px);line-height:1;display:flex;flex-wrap:wrap;gap:8px;animation:up .8s .55s ease both}
+#splash .live span{padding:8px 12px 5px}
+#splash .live span:nth-child(1){background:var(--amarillo);color:var(--tinta)}#splash .live span:nth-child(2){background:var(--naranja);color:var(--tinta)}#splash .live span:nth-child(3){background:var(--azul);color:var(--crema)}
+#splash .tap{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--neutro);animation:up .8s .8s ease both}
+#splash .tap i{width:12px;height:12px;border-radius:50%;background:var(--amarillo);animation:pulse 1.4s ease-in-out infinite}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.4}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+/* tres botones de entrada */
+#choices{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#choices[hidden]{display:none}
+.choice{display:flex;align-items:center;gap:14px;text-align:left;border:0;padding:16px 18px;min-height:64px;font:inherit;cursor:pointer;transition:transform .1s}
+.choice:active{transform:scale(.98)}
+.choice .t{display:flex;flex-direction:column;gap:2px}
+.choice b{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;font-size:24px;line-height:1}
+.choice small{font-size:14px;opacity:.85}
+.choice .ar{margin-left:auto;font-size:22px}
+.c1{background:var(--amarillo);color:var(--tinta)}.c2{background:var(--naranja);color:var(--tinta)}
+.c3{background:transparent;color:var(--tinta);border:2px solid var(--tinta);min-height:52px;padding:10px 18px}.c3 b{font-size:20px}
+.keep{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:0;text-transform:none;color:var(--tinta);font-weight:700;cursor:pointer}
+.keep input{width:22px;height:22px;accent-color:var(--naranja);margin:0}
 .adminlink{margin-top:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--gris);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center;padding:10px}
 main.wide{max-width:920px;justify-content:flex-start}
 #adm[hidden]{display:none}
@@ -64,20 +100,35 @@ table.pp th,table.pp td{text-align:left;padding:8px 6px;border-bottom:1px solid 
 table.pp td.n{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
 <body>
+<div id="splash" role="button" tabindex="0" aria-label="Entrar a la página">
+  <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="sin">
+    <p class="pk">La partitura del equipo</p>
+    <h1>Proyecto <span>TecFest</span></h1>
+    <p class="msgx">Somos un equipo que, con su empeño, está creando una <b class="y">plataforma de comunicación</b> que utiliza la música para <b class="y">promover</b>, <b class="o">impulsar</b> y <b class="b">fondear</b> a los <b class="y">Líderes del Mañana</b>, para <b class="o">unir a su comunidad</b> y para mostrar que los <b class="b">espectáculos en vivo</b> son una gran plataforma para</p>
+    <p class="live"><span>comunicarnos</span><span>entendernos</span><span>trascender</span></p>
+    <p class="tap"><i aria-hidden="true"></i>Toca en cualquier lugar para entrar</p>
+  </div>
+</div>
 <div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main>
 <p class="eyebrow">Proyecto TecFest</p>
 <h1>La partitura <span>del equipo</span></h1>
 <p class="lede">Cada rol es una nota. Todos juntos, un solo concierto.</p>
 <p id="loading" hidden>Abriendo tu partitura…</p>
+<div id="choices" hidden>
+  <button class="choice c1" type="button" data-go="fLogin"><span class="t"><b>Soy músico</b><small>Listo para el concierto: entrar</small></span><span class="ar" aria-hidden="true">→</span></button>
+  <button class="choice c2" type="button" data-go="fReg1"><span class="t"><b>Quiero entrar</b><small>Déjenme audicionar: registrarme</small></span><span class="ar" aria-hidden="true">→</span></button>
+  <button class="choice c3" type="button" data-go="fAdmin"><span class="t"><b>Soy administrador</b></span><span class="ar" aria-hidden="true">→</span></button>
+</div>
 
-<form id="fReg1" novalidate>
+<form id="fReg1" novalidate hidden>
   <div class="row"><h2>Regístrate</h2><span class="step">Paso 1 de 2</span></div>
   <label for="rNombre">Nombre</label><input id="rNombre" autocomplete="name" required>
   <label for="rEmail">Correo</label><input id="rEmail" type="email" autocomplete="email" inputmode="email" required>
   <button class="btn" type="submit">Siguiente</button>
   <p class="msg" role="status"></p>
-  <button class="lnk" type="button" data-go="fLogin">¿Ya tienes cuenta? Entra</button>
+  <div class="row"><button class="lnk" type="button" data-go="choices">← Volver</button><button class="lnk" type="button" data-go="fLogin">¿Ya tienes cuenta? Entra</button></div>
 </form>
 
 <form id="fReg2" novalidate hidden>
@@ -96,9 +147,10 @@ table.pp td.n{text-align:right;font-variant-numeric:tabular-nums}
   <label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="email" inputmode="email" required>
   <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
   <label class="show"><input type="checkbox" data-show="lPass"> Mostrar contraseña</label>
+  <label class="keep"><input type="checkbox" id="keep" checked> Mantenerme conectado en este teléfono</label>
   <button class="btn" type="submit">Entrar</button>
   <p class="msg" role="status"></p>
-  <div class="row"><button class="lnk" type="button" data-go="fForgot">¿Olvidaste tu contraseña?</button><button class="lnk" type="button" data-go="fReg1">Crear cuenta</button></div>
+  <div class="row"><button class="lnk" type="button" data-go="fForgot">¿Olvidaste tu contraseña?</button><button class="lnk" type="button" data-go="choices">← Volver</button></div>
 </form>
 
 <form id="fForgot" novalidate hidden>
@@ -126,9 +178,8 @@ table.pp td.n{text-align:right;font-variant-numeric:tabular-nums}
   <label for="aCode">Código de administrador</label><input id="aCode" type="password" inputmode="numeric" autocomplete="off" required>
   <button class="btn" type="submit">Ver respuestas</button>
   <p class="msg" role="status"></p>
-  <button class="lnk" type="button" data-go="fReg1">← Volver</button>
+  <button class="lnk" type="button" data-go="choices">← Volver</button>
 </form>
-<button class="adminlink" id="toAdmin" type="button">Soy administrador</button>
 <section id="adm" hidden aria-label="Respuestas del equipo">
   <div class="ahead"><h2>Respuestas del equipo</h2><div class="acts"><button id="aRef" type="button">Actualizar</button><button id="aCopy" type="button">Copiar todo</button><button id="aOut" class="dk" type="button">Salir</button></div></div>
   <p class="msg" id="aMsg" role="status"></p>
@@ -142,7 +193,7 @@ table.pp td.n{text-align:right;font-variant-numeric:tabular-nums}
 const API='__API__',S='__S__',V='__V__',D='__D__',N=__N__;
 const $=id=>document.getElementById(id);
 const forms=['fReg1','fReg2','fLogin','fForgot','fReset','fAdmin'];
-function show(id){forms.forEach(f=>$(f).hidden=f!==id);const first=$(id).querySelector('input');if(first)setTimeout(()=>first.focus(),50)}
+function show(id){forms.forEach(f=>$(f).hidden=f!==id);$('choices').hidden=id!=='choices';const first=id==='choices'?null:$(id).querySelector('input');if(first)setTimeout(()=>first.focus(),50)}
 function msg(form,t,err){const m=$(form).querySelector('.msg');m.textContent=t||'';m.classList.toggle('err',!!err)}
 function busy(form,on){const b=$(form).querySelector('.btn');b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent='Un momento…'}else if(b.dataset.t)b.textContent=b.dataset.t}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{forms.forEach(f=>msg(f,''));show(b.dataset.go)}));
@@ -150,8 +201,9 @@ document.querySelectorAll('[data-show]').forEach(c=>c.addEventListener('change',
 const okEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 function api(action,data){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data))}).then(r=>r.json())}
 const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let keep=true;
 async function enter(r){
-  try{localStorage.setItem('partitura:sesion',JSON.stringify({token:r.token,name:r.name,email:r.email}));sessionStorage.setItem('partitura:answers',JSON.stringify(r.answers||{}))}catch(e){}
+  try{const s=JSON.stringify({token:r.token,name:r.name,email:r.email});if(keep){localStorage.setItem('partitura:sesion',s);sessionStorage.removeItem('partitura:sesion')}else{sessionStorage.setItem('partitura:sesion',s);localStorage.removeItem('partitura:sesion')}sessionStorage.setItem('partitura:answers',JSON.stringify(r.answers||{}))}catch(e){}
   const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(r.key),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(S),iterations:N,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
   const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(V)},k,u(D)));
@@ -167,7 +219,7 @@ $('fReg2').addEventListener('submit',e=>{e.preventDefault();const p=$('rPass').v
   busy('fReg2',true);api('register',Object.assign({password:p},reg)).then(r=>{if(r.ok)return enter(r);busy('fReg2',false);
     if(r.exists){$('lEmail').value=reg.email;show('fLogin');msg('fLogin',r.error,true)}else msg('fReg2',r.error,true)}).catch(x=>fail('fReg2',x))});
 $('fLogin').addEventListener('submit',e=>{e.preventDefault();const m=$('lEmail').value.trim();if(!okEmail(m))return msg('fLogin','Ese correo no parece válido.',true);
-  busy('fLogin',true);api('login',{email:m,password:$('lPass').value}).then(r=>{if(r.ok)return api('me',{token:r.token}).then(x=>enter(x.ok?x:r));busy('fLogin',false);msg('fLogin',r.error,true)}).catch(x=>fail('fLogin',x))});
+  keep=$('keep').checked;busy('fLogin',true);api('login',{email:m,password:$('lPass').value}).then(r=>{if(r.ok)return api('me',{token:r.token}).then(x=>enter(x.ok?x:r));busy('fLogin',false);msg('fLogin',r.error,true)}).catch(x=>fail('fLogin',x))});
 $('fForgot').addEventListener('submit',e=>{e.preventDefault();const m=$('fEmail').value.trim()||$('lEmail').value.trim();if(!okEmail(m))return msg('fForgot','Escribe el correo con el que te registraste.',true);
   busy('fForgot',true);api('forgot',{email:m}).then(r=>{busy('fForgot',false);if(!r.ok)return msg('fForgot',r.error,true);
     $('resetInfo').textContent='Si '+m+' tiene cuenta, ya le llegó un correo con un código de 6 números. Revisa también la carpeta de spam.';$('fReset').dataset.email=m;show('fReset')}).catch(x=>fail('fForgot',x))});
@@ -181,7 +233,6 @@ const J=s=>{try{return JSON.parse(s)}catch(e){return null}};
 const RUB=['Reuniones','Qué se discute dónde','Conflictos','Comunicación','Stakeholders externos','Decisiones finales'];
 const MANI=['Capital y recursos','Influencia positiva','Procesos y dulce firmeza','Orquestar y relaciones','Impacto profundo'];
 let AD=null,aTab='listas',aCode='';
-$('toAdmin').addEventListener('click',()=>{forms.forEach(f=>msg(f,''));show('fAdmin')});
 function by(k){return AD.respuestas.filter(r=>r.clave===k&&String(r.valor).trim()!=='')}
 function nm(r){return '<span class="who">'+E(r.nombre)+' · '+E(r.email)+'</span>'}
 const TABS={
@@ -208,7 +259,7 @@ function drawAdm(){const withAns=new Set(AD.respuestas.filter(r=>String(r.valor)
   $('aTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{aTab=b.dataset.k;drawAdm()}));
   const h=TABS[aTab][1]();$('aBody').innerHTML=h||'<p class="empty">Todavía nadie ha contestado este ejercicio.</p>'}
 function loadAdm(code){return api('admin',{code}).then(r=>{if(!r.ok)throw new Error(r.error||'No se pudo');AD=r;aCode=code;return r})}
-function openAdm(){document.querySelector('main').classList.add('wide');forms.forEach(f=>$(f).hidden=true);$('toAdmin').hidden=true;document.querySelectorAll('main>.eyebrow,main>h1,main>.lede').forEach(e=>e.hidden=true);$('adm').hidden=false;drawAdm();scrollTo(0,0)}
+function openAdm(){document.querySelector('main').classList.add('wide');forms.forEach(f=>$(f).hidden=true);$('choices').hidden=true;document.querySelectorAll('main>.eyebrow,main>h1,main>.lede').forEach(e=>e.hidden=true);$('adm').hidden=false;drawAdm();scrollTo(0,0)}
 $('fAdmin').addEventListener('submit',e=>{e.preventDefault();const c=$('aCode').value.trim();if(!c)return msg('fAdmin','Escribe el código.',true);
   busy('fAdmin',true);loadAdm(c).then(()=>{busy('fAdmin',false);$('aCode').value='';openAdm()}).catch(x=>{busy('fAdmin',false);msg('fAdmin',x.message==='Failed to fetch'?'No hay conexión. Intenta de nuevo.':x.message,true)})});
 $('aRef').addEventListener('click',()=>{$('aMsg').textContent='Actualizando…';loadAdm(aCode).then(()=>{$('aMsg').textContent='Actualizado.';drawAdm()}).catch(x=>{$('aMsg').textContent=x.message})});
@@ -216,12 +267,18 @@ $('aOut').addEventListener('click',()=>{AD=null;aCode='';location.reload()});
 $('aCopy').addEventListener('click',()=>{const lab=AD.preguntas||{};const txt=AD.respuestas.filter(r=>String(r.valor).trim()).map(r=>{let v=r.valor;const j=J(v);if(Array.isArray(j))v=j.join('; ');else if(j&&typeof j==='object')v=[j.a,j.b,j.c].filter(Boolean).join(' / ');return r.nombre+' ('+r.email+') · '+(lab[r.clave]||r.clave)+': '+v}).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{$('aMsg').textContent='Copiado.'},()=>{$('aMsg').textContent='No se pudo copiar en este navegador.'})});
 
-// sesión guardada: entra directo
-let ses=null;try{ses=JSON.parse(localStorage.getItem('partitura:sesion')||'null')}catch(e){}
-if(ses&&ses.token){forms.forEach(f=>$(f).hidden=true);$('loading').hidden=false;
-  api('me',{token:ses.token}).then(r=>{if(r.ok)return enter(r);try{localStorage.removeItem('partitura:sesion')}catch(e){}$('loading').hidden=true;show('fLogin');if(ses.email)$('lEmail').value=ses.email;msg('fLogin','Tu sesión terminó. Entra de nuevo.')})
+// pantalla de bienvenida: un toque en cualquier lugar y entras
+let ses=null;try{ses=JSON.parse(localStorage.getItem('partitura:sesion')||sessionStorage.getItem('partitura:sesion')||'null')}catch(e){}
+function start(){
+if(ses&&ses.token){keep=!!localStorage.getItem('partitura:sesion');forms.forEach(f=>$(f).hidden=true);$('loading').hidden=false;
+  api('me',{token:ses.token}).then(r=>{if(r.ok)return enter(r);try{localStorage.removeItem('partitura:sesion');sessionStorage.removeItem('partitura:sesion')}catch(e){}$('loading').hidden=true;show('fLogin');if(ses.email)$('lEmail').value=ses.email;msg('fLogin','Tu sesión terminó. Entra de nuevo.')})
   .catch(()=>{$('loading').hidden=true;show('fLogin');msg('fLogin','No hay conexión. Intenta de nuevo.',true)});
+}else show('choices');
 }
+const sp=$('splash');let gone=false;
+function leave(){if(gone)return;gone=true;sp.hidden=true;start()}
+sp.addEventListener('click',leave);sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();leave()}});
+setTimeout(()=>{try{sp.focus({preventScroll:true})}catch(e){}},50);
 }
 </script>
 </body></html>
