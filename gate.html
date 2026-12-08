@@ -32,11 +32,41 @@ input{font:inherit;font-size:17px;padding:12px;border:2px solid var(--tinta);bac
 .show input{width:auto}
 input:focus-visible,.btn:focus-visible,.lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 #loading{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:20px}
+.adminlink{margin-top:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--gris);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center;padding:10px}
+main.wide{max-width:920px;justify-content:flex-start}
+#adm[hidden]{display:none}
+#adm{display:flex;flex-direction:column;gap:16px}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 14px;border:2px solid var(--tinta);background:transparent;cursor:pointer}
+.acts button.dk{background:var(--tinta);color:var(--crema)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--tinta);color:var(--crema);padding:14px}
+.kpi b{display:block;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:40px;line-height:1;color:var(--amarillo)}
+.kpi span{font-size:13px}
+.atabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.atabs button{flex:none;scroll-snap-align:start;font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 14px;border:2px solid var(--tinta);background:var(--papel);cursor:pointer}
+.atabs button[aria-selected="true"]{background:var(--naranja);border-color:var(--naranja)}
+.card{background:var(--papel);border:2px solid var(--tinta);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{margin:0;font-family:Newsreader,Georgia,serif;font-weight:500;font-size:20px}
+.card .who{font-size:12.5px;color:var(--gris)}
+.card ul{margin:0;padding-left:18px;font-size:15px;line-height:1.4}
+.card p{font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi b{font-size:32px}}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;background:var(--neutro)}.bar i em{display:block;height:100%;background:var(--naranja)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;background:var(--amarillo);padding:2px 8px;margin:2px 4px 2px 0;font-size:13.5px}
+.empty{font-style:italic;color:var(--gris);font-size:15px}
+table.pp{width:100%;border-collapse:collapse;font-size:14px}
+table.pp th,table.pp td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--neutro);vertical-align:top;overflow-wrap:anywhere}
+table.pp td.n{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
 <body>
 <div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main>
-<p class="eyebrow">Proyecto Concierto</p>
+<p class="eyebrow">Proyecto TecFest</p>
 <h1>La partitura <span>del equipo</span></h1>
 <p class="lede">Cada rol es una nota. Todos juntos, un solo concierto.</p>
 <p id="loading" hidden>Abriendo tu partitura…</p>
@@ -90,12 +120,28 @@ input:focus-visible,.btn:focus-visible,.lnk:focus-visible{outline:3px solid var(
   <p class="msg" role="status"></p>
   <button class="lnk" type="button" data-go="fForgot">No me llegó: mandarlo otra vez</button>
 </form>
+<form id="fAdmin" novalidate hidden>
+  <h2>Soy administrador</h2>
+  <p style="font-size:15px">Con el código de administrador ves las respuestas de todo el equipo.</p>
+  <label for="aCode">Código de administrador</label><input id="aCode" type="password" inputmode="numeric" autocomplete="off" required>
+  <button class="btn" type="submit">Ver respuestas</button>
+  <p class="msg" role="status"></p>
+  <button class="lnk" type="button" data-go="fReg1">← Volver</button>
+</form>
+<button class="adminlink" id="toAdmin" type="button">Soy administrador</button>
+<section id="adm" hidden aria-label="Respuestas del equipo">
+  <div class="ahead"><h2>Respuestas del equipo</h2><div class="acts"><button id="aRef" type="button">Actualizar</button><button id="aCopy" type="button">Copiar todo</button><button id="aOut" class="dk" type="button">Salir</button></div></div>
+  <p class="msg" id="aMsg" role="status"></p>
+  <div class="kpis" id="aKpi"></div>
+  <div class="atabs" id="aTabs" role="tablist" aria-label="Ejercicios"></div>
+  <div id="aBody" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
 </main>
 <script>
 {
 const API='__API__',S='__S__',V='__V__',D='__D__',N=__N__;
 const $=id=>document.getElementById(id);
-const forms=['fReg1','fReg2','fLogin','fForgot','fReset'];
+const forms=['fReg1','fReg2','fLogin','fForgot','fReset','fAdmin'];
 function show(id){forms.forEach(f=>$(f).hidden=f!==id);const first=$(id).querySelector('input');if(first)setTimeout(()=>first.focus(),50)}
 function msg(form,t,err){const m=$(form).querySelector('.msg');m.textContent=t||'';m.classList.toggle('err',!!err)}
 function busy(form,on){const b=$(form).querySelector('.btn');b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent='Un momento…'}else if(b.dataset.t)b.textContent=b.dataset.t}
@@ -129,6 +175,47 @@ $('fReset').addEventListener('submit',e=>{e.preventDefault();const c=$('cCode').
   if(!/^\d{6}$/.test(c))return msg('fReset','El código tiene 6 números.',true);if(p.length<4)return msg('fReset','Usa al menos 4 caracteres.',true);
   busy('fReset',true);api('reset',{email:$('fReset').dataset.email,code:c,password:p}).then(r=>{if(r.ok)return enter(r);busy('fReset',false);msg('fReset',r.error,true)}).catch(x=>fail('fReset',x))});
 $('fForgot').addEventListener('focusin',()=>{if(!$('fEmail').value)$('fEmail').value=$('lEmail').value},{once:true});
+// ===== administrador =====
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const J=s=>{try{return JSON.parse(s)}catch(e){return null}};
+const RUB=['Reuniones','Qué se discute dónde','Conflictos','Comunicación','Stakeholders externos','Decisiones finales'];
+const MANI=['Capital y recursos','Influencia positiva','Procesos y dulce firmeza','Orquestar y relaciones','Impacto profundo'];
+let AD=null,aTab='listas',aCode='';
+$('toAdmin').addEventListener('click',()=>{forms.forEach(f=>msg(f,''));show('fAdmin')});
+function by(k){return AD.respuestas.filter(r=>r.clave===k&&String(r.valor).trim()!=='')}
+function nm(r){return '<span class="who">'+E(r.nombre)+' · '+E(r.email)+'</span>'}
+const TABS={
+ listas:['Listas del taller',()=>{const a=by('lista_for'),b=by('lista_ag'),ppl={};a.concat(b).forEach(r=>ppl[r.email]=r);
+   const cnt=(rows)=>{const m={};rows.forEach(r=>(J(r.valor)||[]).forEach(x=>{const k=String(x).trim().toLowerCase();if(k)m[k]=(m[k]||{t:String(x).trim(),n:0}),m[k].n++}));return Object.values(m).filter(x=>x.n>1).sort((x,y)=>y.n-x.n).slice(0,12)};
+   const top=(rows,t)=>{const c=cnt(rows);return c.length?'<div class="card"><h3>'+t+' · lo que más se repite</h3><div>'+c.map(x=>'<span class="tag">'+E(x.t)+' ×'+x.n+'</span>').join('')+'</div></div>':''};
+   const keys=Object.keys(ppl);if(!keys.length)return'';
+   return top(a,'Lo que defendemos')+top(b,'Contra lo que nos plantamos')+keys.map(e=>{const f=J((a.find(r=>r.email===e)||{}).valor)||[],g=J((b.find(r=>r.email===e)||{}).valor)||[];
+     return '<div class="card">'+nm(ppl[e])+'<div class="cols"><div><h3>Defendemos ('+f.length+')</h3><ul>'+f.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul></div><div><h3>Nos plantamos contra ('+g.length+')</h3><ul>'+g.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul></div></div></div>'}).join('')}],
+ frase:['Completa la frase',()=>by('frase').map(r=>{const f=J(r.valor)||{};return '<div class="card">'+nm(r)+'<p>«Dado que existe la tensión entre <b>'+E(f.a||'—')+'</b> y <b>'+E(f.b||'—')+'</b>, creemos que podemos aliviarla haciendo <b>'+E(f.c||'—')+'</b>».</p></div>'}).join('')],
+ salde:['Manifiesto SALDE',()=>{const rs=by('salde_calif');if(!rs.length)return'';const v=rs.map(r=>J(r.valor)||[]);
+   const avg=MANI.map((_,i)=>{const xs=v.map(x=>+x[i]).filter(n=>n>=1);return xs.length?xs.reduce((s,n)=>s+n,0)/xs.length:0});
+   return '<div class="card"><h3>Promedio de '+rs.length+' persona'+(rs.length>1?'s':'')+' (1 a 5)</h3>'+MANI.map((m,i)=>'<div class="bar"><span>'+(i+1)+'. '+m+'</span><i><em style="width:'+(avg[i]/5*100)+'%"></em></i><b>'+avg[i].toFixed(1)+'</b></div>').join('')+'</div>'+
+   '<div class="card" style="overflow-x:auto"><table class="pp"><tr><th>Persona</th>'+MANI.map((_,i)=>'<th class="n">'+(i+1)+'</th>').join('')+'</tr>'+rs.map((r,j)=>'<tr><td>'+E(r.nombre)+'</td>'+MANI.map((_,i)=>'<td class="n">'+E(v[j][i]||'—')+'</td>').join('')+'</tr>').join('')+'</table></div>'}],
+ frases:['Frases para el manifiesto',()=>by('manifiesto_frases').map(r=>'<div class="card">'+nm(r)+'<p>'+E(r.valor)+'</p></div>').join('')],
+ reglas:['Reglas básicas',()=>{const out=RUB.map((t,i)=>{const rs=by('regla_'+i);return rs.length?'<div class="card"><h3>'+t+' ('+rs.length+')</h3>'+rs.map(r=>'<div>'+nm(r)+'<p>'+E(r.valor)+'</p></div>').join('')+'</div>':''}).join('');return out}],
+ encuadre:['¿Qué estamos haciendo?',()=>{const a=by('encuadre_porque'),b=by('encuadre_que');if(!a.length&&!b.length)return'';
+   return '<div class="card"><h3>Cultura · nuestro porqué ('+a.length+')</h3>'+a.map(r=>'<div>'+nm(r)+'<p>'+E(r.valor)+'</p></div>').join('')+'</div><div class="card"><h3>Estrategia · nuestro qué ('+b.length+')</h3>'+b.map(r=>'<div>'+nm(r)+'<p>'+E(r.valor)+'</p></div>').join('')+'</div>'}],
+ personas:['Personas',()=>{if(!AD.usuarios.length)return'';const n={};AD.respuestas.forEach(r=>{if(String(r.valor).trim())n[r.email]=(n[r.email]||0)+1});
+   return '<div class="card" style="overflow-x:auto"><table class="pp"><tr><th>Nombre</th><th>Correo</th><th>Registro</th><th class="n">Respuestas</th></tr>'+AD.usuarios.map(u=>'<tr><td>'+E(u.nombre)+'</td><td>'+E(u.email)+'</td><td>'+E(new Date(u.fecha).toLocaleDateString('es-MX'))+'</td><td class="n">'+(n[u.email]||0)+'</td></tr>').join('')+'</table></div>'}]};
+function drawAdm(){const withAns=new Set(AD.respuestas.filter(r=>String(r.valor).trim()).map(r=>r.email));
+  $('aKpi').innerHTML='<div class="kpi"><b>'+AD.usuarios.length+'</b><span>registrados</span></div><div class="kpi"><b>'+withAns.size+'</b><span>con respuestas</span></div><div class="kpi"><b>'+AD.respuestas.filter(r=>String(r.valor).trim()).length+'</b><span>respuestas</span></div>';
+  $('aTabs').innerHTML=Object.keys(TABS).map(k=>'<button role="tab" aria-selected="'+(k===aTab)+'" data-k="'+k+'">'+TABS[k][0]+'</button>').join('');
+  $('aTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{aTab=b.dataset.k;drawAdm()}));
+  const h=TABS[aTab][1]();$('aBody').innerHTML=h||'<p class="empty">Todavía nadie ha contestado este ejercicio.</p>'}
+function loadAdm(code){return api('admin',{code}).then(r=>{if(!r.ok)throw new Error(r.error||'No se pudo');AD=r;aCode=code;return r})}
+function openAdm(){document.querySelector('main').classList.add('wide');forms.forEach(f=>$(f).hidden=true);$('toAdmin').hidden=true;document.querySelectorAll('main>.eyebrow,main>h1,main>.lede').forEach(e=>e.hidden=true);$('adm').hidden=false;drawAdm();scrollTo(0,0)}
+$('fAdmin').addEventListener('submit',e=>{e.preventDefault();const c=$('aCode').value.trim();if(!c)return msg('fAdmin','Escribe el código.',true);
+  busy('fAdmin',true);loadAdm(c).then(()=>{busy('fAdmin',false);$('aCode').value='';openAdm()}).catch(x=>{busy('fAdmin',false);msg('fAdmin',x.message==='Failed to fetch'?'No hay conexión. Intenta de nuevo.':x.message,true)})});
+$('aRef').addEventListener('click',()=>{$('aMsg').textContent='Actualizando…';loadAdm(aCode).then(()=>{$('aMsg').textContent='Actualizado.';drawAdm()}).catch(x=>{$('aMsg').textContent=x.message})});
+$('aOut').addEventListener('click',()=>{AD=null;aCode='';location.reload()});
+$('aCopy').addEventListener('click',()=>{const lab=AD.preguntas||{};const txt=AD.respuestas.filter(r=>String(r.valor).trim()).map(r=>{let v=r.valor;const j=J(v);if(Array.isArray(j))v=j.join('; ');else if(j&&typeof j==='object')v=[j.a,j.b,j.c].filter(Boolean).join(' / ');return r.nombre+' ('+r.email+') · '+(lab[r.clave]||r.clave)+': '+v}).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{$('aMsg').textContent='Copiado.'},()=>{$('aMsg').textContent='No se pudo copiar en este navegador.'})});
+
 // sesión guardada: entra directo
 let ses=null;try{ses=JSON.parse(localStorage.getItem('partitura:sesion')||'null')}catch(e){}
 if(ses&&ses.token){forms.forEach(f=>$(f).hidden=true);$('loading').hidden=false;
