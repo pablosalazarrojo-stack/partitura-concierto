@@ -2,7 +2,7 @@
  * La partitura del equipo — servidor (Google Apps Script).
  * Guarda cuentas y respuestas en una hoja de Google privada y manda el correo para recuperar la contraseña.
  * Publicar como aplicación web: «Ejecutar como: yo», «Quién tiene acceso: cualquier usuario».
- * La llave del contenido vive solo en Propiedades del script (CONTENT_KEY); nunca en este archivo.
+ * La llave del contenido la genera setup() y vive solo en Propiedades del script (CONTENT_KEY); se entrega una sola vez (exportKey).
  */
 
 const HOJAS = {
@@ -39,7 +39,7 @@ function setup() {
   });
   const def = ss.getSheetByName('Sheet1') || ss.getSheetByName('Hoja 1');
   if (def && ss.getSheets().length > 1) ss.deleteSheet(def);
-  if (!p.getProperty('CONTENT_KEY')) throw new Error('Falta CONTENT_KEY en Propiedades del script');
+  if (!p.getProperty('CONTENT_KEY')) p.setProperty('CONTENT_KEY', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
   return ss.getUrl();
 }
 
@@ -48,7 +48,7 @@ function doGet() { return out({ ok: true, msg: 'La partitura del equipo: servido
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
-    const f = { register, login, forgot, reset, me, save, logout }[d.action];
+    const f = { register, login, forgot, reset, me, save, logout, exportKey }[d.action];
     if (!f) return out({ ok: false, error: 'Acción desconocida' });
     return out(f(d));
   } catch (err) {
@@ -168,6 +168,14 @@ function save(d) {
     sh.appendRow(fila);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+/* Entrega la llave del contenido una sola vez, para cifrar la página al publicarla. */
+function exportKey() {
+  const p = PropertiesService.getScriptProperties();
+  if (p.getProperty('KEY_EXPORTED')) return { ok: false, error: 'Ya se entregó.' };
+  p.setProperty('KEY_EXPORTED', String(new Date()));
+  return { ok: true, key: p.getProperty('CONTENT_KEY') };
 }
 
 function logout(d) {
