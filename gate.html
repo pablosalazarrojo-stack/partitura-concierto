@@ -98,8 +98,13 @@ main.wide{max-width:920px;justify-content:flex-start}
 table.pp{width:100%;border-collapse:collapse;font-size:14px}
 table.pp th,table.pp td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--neutro);vertical-align:top;overflow-wrap:anywhere}
 table.pp td.n{text-align:right;font-variant-numeric:tabular-nums}
+#fsBtn{position:fixed;top:calc(22px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:60;width:44px;height:44px;display:grid;place-items:center;border:0;background:var(--amarillo);color:var(--tinta);cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .1s}
+#fsBtn:active{transform:scale(.93)}#fsBtn[hidden]{display:none}
+#fsBtn .fi-out{display:none}#fsBtn.on .fi-out{display:block}#fsBtn.on .fi-in{display:none}
+#fsBtn:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 </style></head>
 <body>
+<button id="fsBtn" type="button" aria-label="Ver en pantalla completa" title="Pantalla completa"><svg class="fi-in" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg><svg class="fi-out" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></button>
 <div id="splash" role="button" tabindex="0" aria-label="Entrar a la página">
   <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="sin">
@@ -267,6 +272,15 @@ $('aOut').addEventListener('click',()=>{AD=null;aCode='';location.reload()});
 $('aCopy').addEventListener('click',()=>{const lab=AD.preguntas||{};const txt=AD.respuestas.filter(r=>String(r.valor).trim()).map(r=>{let v=r.valor;const j=J(v);if(Array.isArray(j))v=j.join('; ');else if(j&&typeof j==='object')v=[j.a,j.b,j.c].filter(Boolean).join(' / ');return r.nombre+' ('+r.email+') · '+(lab[r.clave]||r.clave)+': '+v}).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{$('aMsg').textContent='Copiado.'},()=>{$('aMsg').textContent='No se pudo copiar en este navegador.'})});
 
+
+/* pantalla completa (Esc o el mismo botón para salir) */
+{const d=document,el=d.documentElement,b=d.getElementById('fsBtn');
+ const ok=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled);
+ const cur=()=>d.fullscreenElement||d.webkitFullscreenElement;
+ if(!ok){b.hidden=true}else{
+  const sync=()=>{const on=!!cur();b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Salir de pantalla completa (Esc)':'Ver en pantalla completa');b.title=on?'Salir de pantalla completa (Esc)':'Pantalla completa'};
+  b.addEventListener('click',e=>{e.stopPropagation();try{if(cur()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(x){}});
+  d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);sync()}}
 // pantalla de bienvenida: un toque en cualquier lugar y entras
 let ses=null;try{ses=JSON.parse(localStorage.getItem('partitura:sesion')||sessionStorage.getItem('partitura:sesion')||'null')}catch(e){}
 function start(){
