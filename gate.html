@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>La partitura del equipo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=Barlow+Condensed:wght@800&family=Newsreader:ital@1&display=swap">
+<style>
+:root{--crema:#F1EEE8;--papel:#FBF9F5;--tinta:#101216;--naranja:#FF5B1A;--naranja-txt:#C2400B;--amarillo:#FFC23D;--azul:#1F4FD1;--gris:#5E6168;color-scheme:light}
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;background:var(--crema);color:var(--tinta);font-family:Archivo,Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);height:14px;flex:none}
+.bands i:nth-child(1){background:var(--amarillo)}.bands i:nth-child(2){background:var(--naranja)}.bands i:nth-child(3){background:var(--azul)}.bands i:nth-child(4){background:var(--tinta)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;width:100%;max-width:460px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right,0px)) 32px max(20px,env(safe-area-inset-left,0px))}
+.eyebrow{display:flex;align-items:center;gap:12px;font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+.eyebrow::before{content:"";width:12px;height:12px;background:var(--naranja)}
+h1{margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;line-height:.9;font-size:clamp(52px,16vw,82px)}
+h1 span{color:var(--naranja-txt)}
+h2{margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;font-size:30px;line-height:1}
+p{margin:0}.lede{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:19px;color:var(--gris)}
+form{display:flex;flex-direction:column;gap:10px;background:var(--papel);border:2px solid var(--tinta);padding:18px;margin-top:6px}
+form[hidden]{display:none}
+label{font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--naranja-txt)}
+input{font:inherit;font-size:17px;padding:12px;border:2px solid var(--tinta);background:#fff;width:100%}
+.btn{font:inherit;font-weight:700;font-size:17px;padding:14px;border:0;background:var(--tinta);color:var(--crema);cursor:pointer}
+.btn[disabled]{opacity:.6}
+.lnk{border:0;background:none;padding:4px 0;font:inherit;font-size:15px;color:var(--tinta);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.step{font-size:13px;font-weight:700;color:var(--gris)}
+.msg{min-height:20px;font-size:15px}
+.msg.err{color:#B3261E}
+.show{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:0;text-transform:none;color:var(--tinta);font-weight:400}
+.show input{width:auto}
+input:focus-visible,.btn:focus-visible,.lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+#loading{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:20px}
+</style></head>
+<body>
+<div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main>
+<p class="eyebrow">Proyecto Concierto</p>
+<h1>La partitura <span>del equipo</span></h1>
+<p class="lede">Cada rol es una nota. Todos juntos, un solo concierto.</p>
+<p id="loading" hidden>Abriendo tu partitura…</p>
+
+<form id="fReg1" novalidate>
+  <div class="row"><h2>Regístrate</h2><span class="step">Paso 1 de 2</span></div>
+  <label for="rNombre">Nombre</label><input id="rNombre" autocomplete="name" required>
+  <label for="rEmail">Correo</label><input id="rEmail" type="email" autocomplete="email" inputmode="email" required>
+  <button class="btn" type="submit">Siguiente</button>
+  <p class="msg" role="status"></p>
+  <button class="lnk" type="button" data-go="fLogin">¿Ya tienes cuenta? Entra</button>
+</form>
+
+<form id="fReg2" novalidate hidden>
+  <div class="row"><h2>Crea tu contraseña</h2><span class="step">Paso 2 de 2</span></div>
+  <p id="rHola" style="font-size:15px"></p>
+  <label for="rPass">Contraseña</label><input id="rPass" type="password" autocomplete="new-password" required>
+  <label for="rPass2">Repítela</label><input id="rPass2" type="password" autocomplete="new-password" required>
+  <label class="show"><input type="checkbox" data-show="rPass,rPass2"> Mostrar contraseña</label>
+  <button class="btn" type="submit">Crear mi cuenta</button>
+  <p class="msg" role="status"></p>
+  <button class="lnk" type="button" data-go="fReg1">← Volver</button>
+</form>
+
+<form id="fLogin" novalidate hidden>
+  <h2>Entra</h2>
+  <label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="email" inputmode="email" required>
+  <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+  <label class="show"><input type="checkbox" data-show="lPass"> Mostrar contraseña</label>
+  <button class="btn" type="submit">Entrar</button>
+  <p class="msg" role="status"></p>
+  <div class="row"><button class="lnk" type="button" data-go="fForgot">¿Olvidaste tu contraseña?</button><button class="lnk" type="button" data-go="fReg1">Crear cuenta</button></div>
+</form>
+
+<form id="fForgot" novalidate hidden>
+  <h2>¿Olvidaste tu contraseña?</h2>
+  <p style="font-size:15px">Te mandamos a tu correo un código para crear una nueva.</p>
+  <label for="fEmail">Correo</label><input id="fEmail" type="email" autocomplete="email" inputmode="email" required>
+  <button class="btn" type="submit">Mandarme el código</button>
+  <p class="msg" role="status"></p>
+  <button class="lnk" type="button" data-go="fLogin">← Volver</button>
+</form>
+
+<form id="fReset" novalidate hidden>
+  <h2>Crea una nueva contraseña</h2>
+  <p style="font-size:15px" id="resetInfo"></p>
+  <label for="cCode">Código del correo</label><input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+  <label for="cPass">Nueva contraseña</label><input id="cPass" type="password" autocomplete="new-password" required>
+  <label class="show"><input type="checkbox" data-show="cPass"> Mostrar contraseña</label>
+  <button class="btn" type="submit">Cambiar y entrar</button>
+  <p class="msg" role="status"></p>
+  <button class="lnk" type="button" data-go="fForgot">No me llegó: mandarlo otra vez</button>
+</form>
+</main>
+<script>
+{
+const API='__API__',S='__S__',V='__V__',D='__D__',N=__N__;
+const $=id=>document.getElementById(id);
+const forms=['fReg1','fReg2','fLogin','fForgot','fReset'];
+function show(id){forms.forEach(f=>$(f).hidden=f!==id);const first=$(id).querySelector('input');if(first)setTimeout(()=>first.focus(),50)}
+function msg(form,t,err){const m=$(form).querySelector('.msg');m.textContent=t||'';m.classList.toggle('err',!!err)}
+function busy(form,on){const b=$(form).querySelector('.btn');b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent='Un momento…'}else if(b.dataset.t)b.textContent=b.dataset.t}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{forms.forEach(f=>msg(f,''));show(b.dataset.go)}));
+document.querySelectorAll('[data-show]').forEach(c=>c.addEventListener('change',()=>c.dataset.show.split(',').forEach(i=>$(i).type=c.checked?'text':'password')));
+const okEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+function api(action,data){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data))}).then(r=>r.json())}
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function enter(r){
+  try{localStorage.setItem('partitura:sesion',JSON.stringify({token:r.token,name:r.name,email:r.email}));sessionStorage.setItem('partitura:answers',JSON.stringify(r.answers||{}))}catch(e){}
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(r.key),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(S),iterations:N,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(V)},k,u(D)));
+  document.open();document.write(html);document.close();
+}
+function fail(form,e){busy(form,false);msg(form,e&&e.message?'No hay conexión. Intenta de nuevo.':String(e),true)}
+let reg={};
+$('fReg1').addEventListener('submit',e=>{e.preventDefault();const n=$('rNombre').value.trim(),m=$('rEmail').value.trim();
+  if(n.length<2)return msg('fReg1','Escribe tu nombre.',true);if(!okEmail(m))return msg('fReg1','Ese correo no parece válido.',true);
+  reg={name:n,email:m};$('rHola').textContent='Hola, '+n.split(/\s+/)[0]+'. Ponle a tu contraseña lo que quieras (mínimo 4 caracteres).';msg('fReg1','');show('fReg2')});
+$('fReg2').addEventListener('submit',e=>{e.preventDefault();const p=$('rPass').value;
+  if(p.length<4)return msg('fReg2','Usa al menos 4 caracteres.',true);if(p!==$('rPass2').value)return msg('fReg2','Las dos contraseñas no son iguales.',true);
+  busy('fReg2',true);api('register',Object.assign({password:p},reg)).then(r=>{if(r.ok)return enter(r);busy('fReg2',false);
+    if(r.exists){$('lEmail').value=reg.email;show('fLogin');msg('fLogin',r.error,true)}else msg('fReg2',r.error,true)}).catch(x=>fail('fReg2',x))});
+$('fLogin').addEventListener('submit',e=>{e.preventDefault();const m=$('lEmail').value.trim();if(!okEmail(m))return msg('fLogin','Ese correo no parece válido.',true);
+  busy('fLogin',true);api('login',{email:m,password:$('lPass').value}).then(r=>{if(r.ok)return api('me',{token:r.token}).then(x=>enter(x.ok?x:r));busy('fLogin',false);msg('fLogin',r.error,true)}).catch(x=>fail('fLogin',x))});
+$('fForgot').addEventListener('submit',e=>{e.preventDefault();const m=$('fEmail').value.trim()||$('lEmail').value.trim();if(!okEmail(m))return msg('fForgot','Escribe el correo con el que te registraste.',true);
+  busy('fForgot',true);api('forgot',{email:m}).then(r=>{busy('fForgot',false);if(!r.ok)return msg('fForgot',r.error,true);
+    $('resetInfo').textContent='Si '+m+' tiene cuenta, ya le llegó un correo con un código de 6 números. Revisa también la carpeta de spam.';$('fReset').dataset.email=m;show('fReset')}).catch(x=>fail('fForgot',x))});
+$('fReset').addEventListener('submit',e=>{e.preventDefault();const c=$('cCode').value.trim(),p=$('cPass').value;
+  if(!/^\d{6}$/.test(c))return msg('fReset','El código tiene 6 números.',true);if(p.length<4)return msg('fReset','Usa al menos 4 caracteres.',true);
+  busy('fReset',true);api('reset',{email:$('fReset').dataset.email,code:c,password:p}).then(r=>{if(r.ok)return enter(r);busy('fReset',false);msg('fReset',r.error,true)}).catch(x=>fail('fReset',x))});
+$('fForgot').addEventListener('focusin',()=>{if(!$('fEmail').value)$('fEmail').value=$('lEmail').value},{once:true});
+// sesión guardada: entra directo
+let ses=null;try{ses=JSON.parse(localStorage.getItem('partitura:sesion')||'null')}catch(e){}
+if(ses&&ses.token){forms.forEach(f=>$(f).hidden=true);$('loading').hidden=false;
+  api('me',{token:ses.token}).then(r=>{if(r.ok)return enter(r);try{localStorage.removeItem('partitura:sesion')}catch(e){}$('loading').hidden=true;show('fLogin');if(ses.email)$('lEmail').value=ses.email;msg('fLogin','Tu sesión terminó. Entra de nuevo.')})
+  .catch(()=>{$('loading').hidden=true;show('fLogin');msg('fLogin','No hay conexión. Intenta de nuevo.',true)});
+}
+}
+</script>
+</body></html>
